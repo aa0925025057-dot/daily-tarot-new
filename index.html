@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0a1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>星語塔羅 Daily Tarot | 每日占卜與心靈日誌</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0b0716;
+      --bg-card: #16102b;
+      --gold-primary: #d4af37;
+      --gold-light: #f3e5ab;
+      --purple-glow: rgba(139, 92, 246, 0.25);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif TC', sans-serif;
+      background-color: var(--bg-deep);
+      color: #f3f0ff;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(91, 33, 182, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #120b24 0%, #090512 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* 星空背景微粒 */
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.45), rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 90px 140px, rgba(243,229,171,0.5), rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 180px 70px, rgba(255,255,255,0.35), rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 260px 210px, rgba(196,181,253,0.45), rgba(0,0,0,0));
+      background-size: 320px 320px;
+    }
+
+    /* 玻璃擬態卡片 */
+    .mystic-panel {
+      background: rgba(24, 17, 46, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #b48628 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37 0%, #b58922 100%);
+      color: #120b24;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    /* 3D 翻牌動畫 */
+    .tarot-card-scene {
+      perspective: 1100px;
+    }
+
+    .tarot-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .tarot-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .tarot-back {
+      background: linear-gradient(145deg, #1e133b 0%, #110a24 100%);
+      border: 2px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 18px rgba(212, 175, 55, 0.25);
+    }
+
+    .tarot-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #faf5e8 0%, #efe4c8 100%);
+      color: #1e1633;
+      border: 2px solid #c59b27;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 逆位旋轉 */
+    .reversed-art {
+      transform: rotate(180deg);
+    }
+
+    /* 洗牌動畫 */
+    @keyframes shufflePulse {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-18px) rotate(-6deg); }
+      50% { transform: translateX(18px) rotate(6deg); }
+      75% { transform: translateX(-10px) rotate(-3deg); }
+    }
+
+    .shuffling {
+      animation: shufflePulse 0.45s ease-in-out infinite;
+    }
+
+    /* 隱藏捲軸但可滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 半圓扇形抽牌容器 */
+    .fan-viewport {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .fan-viewport:active {
+      cursor: grabbing;
+    }
+
+    .fan-card-item {
+      position: absolute;
+      width: 78px;
+      height: 128px;
+      left: 50%;
+      bottom: -36px;
+      margin-left: -39px;
+      transform-origin: 50% 245px;
+      transition: transform 0.18s ease-out, box-shadow 0.2s ease, opacity 0.25s ease;
+      border-radius: 10px;
+      border: 1.5px solid #d4af37;
+      background: linear-gradient(145deg, #241747 0%, #120b26 100%);
+      box-shadow: -3px 2px 10px rgba(0,0,0,0.65);
+    }
+
+    .fan-card-item:hover {
+      border-color: #fff2b2;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.75);
+      z-index: 40 !important;
+    }
+
+    .fan-card-item.picked {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-90px) scale(0.7) !important;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <div class="stars-bg"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 mystic-panel border-b border-amber-500/20 px-4 py-3">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-purple-800 p-[1.5px] shadow-md">
+          <div class="w-full h-full rounded-full bg-[#120b24] flex items-center justify-center text-amber-300 text-lg">
+            ✦
+          </div>
+        </div>
+        <div>
+          <h1 class="font-serif-tc font-bold text-base sm:text-lg tracking-wider gold-gradient-text leading-tight">
+            星語塔羅 Daily Tarot
+          </h1>
+          <p class="text-[11px] text-purple-200/70 hidden sm:block">78張偉特塔羅・直覺占卜與心靈驗證日誌</p>
+        </div>
+      </div>
+
+      <!-- 右側工具列：音效切換 & 分頁切換 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="soundToggleBtn" onclick="toggleSound()" title="切換音效與震動"
+          class="p-2 rounded-xl bg-purple-950/70 border border-amber-500/30 text-amber-200 hover:bg-purple-900/70 transition text-xs flex items-center gap-1">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden md:inline" id="soundLabel">音效開</span>
+        </button>
+
+        <nav class="flex bg-purple-950/80 p-1 rounded-xl border border-amber-500/25">
+          <button id="tabDivination" onclick="switchTab('divination')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-amber-500 text-slate-950 font-bold shadow">
+            🔮 每日占卜
+          </button>
+          <button id="tabCalendar" onclick="switchTab('calendar')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-purple-200 hover:text-white relative">
+            📅 占卜日誌
+            <span id="journalCountBadge" class="ml-1 px-1.5 py-0.2 text-[10px] rounded-full bg-purple-700/80 text-amber-200">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 py-5 pb-20">
+
+    <!-- ==================== 分頁一：每日占卜 ==================== -->
+    <section id="viewDivination" class="space-y-5">
+
+      <!-- 步驟 1：設定問題與占卜偏好 -->
+      <div id="setupPanel" class="mystic-panel rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/15 pb-3">
+          <div>
+            <h2 class="font-serif-tc text-lg sm:text-xl font-bold text-amber-200 flex items-center gap-2">
+              <span>✨ 靜心凝神，輸入你想探索的問題</span>
+            </h2>
+            <p class="text-xs text-purple-200/75 mt-0.5">選擇問題分類與牌陣，讓塔羅為你指引方向</p>
+          </div>
+
+          <!-- 正逆位切換開關 -->
+          <div class="flex items-center gap-2 bg-purple-950/70 px-3 py-1.5 rounded-xl border border-amber-500/25">
+            <span class="text-xs text-purple-200">牌義模式：</span>
+            <button id="reversalToggleBtn" onclick="toggleReversalMode()"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 transition">
+              正逆位混合
+            </button>
+          </div>
+        </div>
+
+        <!-- 問題分類標籤 -->
+        <div>
+          <label class="block text-xs font-medium text-amber-200/90 mb-2">1. 選擇問題領域標籤</label>
+          <div id="tagSelector" class="flex flex-wrap gap-2">
+            <button type="button" data-tag="#每日運勢" onclick="selectTag(this)"
+              class="tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500 text-slate-950 font-bold shadow transition">
+              #每日運勢
+            </button>
+            <button type="button" data-tag="#工作職場" onclick="selectTag(this)"
+              class="tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-950/70 text-purple-200 border border-purple-500/30 hover:border-amber-400/50 transition">
+              #工作職場
+            </button>
+            <button type="button" data-tag="#感情關係" onclick="selectTag(this)"
+              class="tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-950/70 text-purple-200 border border-purple-500/30 hover:border-amber-400/50 transition">
+              #感情關係
+            </button>
+            <button type="button" data-tag="#財運決策" onclick="selectTag(this)"
+              class="tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-950/70 text-purple-200 border border-purple-500/30 hover:border-amber-400/50 transition">
+              #財運決策
+            </button>
+            <button type="button" data-tag="#自我成長" onclick="selectTag(this)"
+              class="tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-950/70 text-purple-200 border border-purple-500/30 hover:border-amber-400/50 transition">
+              #自我成長
+            </button>
+          </div>
+        </div>
+
+        <!-- 問題輸入框與常用範本 -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="questionInput" class="text-xs font-medium text-amber-200/90">2. 寫下你的核心問題（可留空直接抽今日指引）</label>
+            <button type="button" onclick="clearQuestion()" class="text-[11px] text-purple-300/70 hover:text-amber-300">清除文字</button>
+          </div>
+          <textarea id="questionInput" rows="2"
+            placeholder="例如：這件事目前該主動推進，還是先靜觀其變？"
+            class="w-full rounded-xl bg-[#0e091d]/90 border border-amber-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 px-3.5 py-2.5 text-sm text-white placeholder-purple-300/40 outline-none transition"></textarea>
+
+          <!-- 常用問題快速範本 -->
+          <div>
+            <span class="text-[11px] text-purple-300/80 block mb-1.5">💡 常用問題快速帶入：</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyPromptTemplate('今天整體需要注意什麼？', '#每日運勢')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-purple-900/50 hover:bg-purple-800/70 text-amber-100/90 border border-purple-500/25 transition">
+                今天整體需要注意什麼？
+              </button>
+              <button type="button" onclick="applyPromptTemplate('這件事目前該主動還是觀望？', '#工作職場')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-purple-900/50 hover:bg-purple-800/70 text-amber-100/90 border border-purple-500/25 transition">
+                這件事目前該主動還是觀望？
+              </button>
+              <button type="button" onclick="applyPromptTemplate('給現在焦慮的我一句提醒', '#自我成長')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-purple-900/50 hover:bg-purple-800/70 text-amber-100/90 border border-purple-500/25 transition">
+                給現在焦慮的我一句提醒
+              </button>
+              <button type="button" onclick="applyPromptTemplate('近期財務與工作發展方向？', '#財運決策')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-purple-900/50 hover:bg-purple-800/70 text-amber-100/90 border border-purple-500/25 transition">
+                近期財務與工作發展方向？
+              </button>
+              <button type="button" onclick="applyPromptTemplate('我們這段關係接下來的發展與建議？', '#感情關係')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-purple-900/50 hover:bg-purple-800/70 text-amber-100/90 border border-purple-500/25 transition">
+                這段關係接下來的發展？
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 牌陣選擇與抽牌模式 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <!-- 牌陣選擇 -->
+          <div>
+            <label class="block text-xs font-medium text-amber-200/90 mb-2">3. 選擇牌陣張數</label>
+            <div class="grid grid-cols-2 gap-2" id="spreadSelector">
+              <button type="button" data-count="1" onclick="selectSpread(1, this)"
+                class="spread-btn p-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-left transition">
+                <div class="text-xs font-bold text-amber-200">1 張｜每日直覺</div>
+                <div class="text-[11px] text-purple-200/75">單刀直入核心啟示</div>
+              </button>
+              <button type="button" data-count="3" onclick="selectSpread(3, this)"
+                class="spread-btn p-2.5 rounded-xl border border-purple-500/30 bg-purple-950/60 text-left hover:border-amber-400/50 transition">
+                <div class="text-xs font-bold text-purple-100">3 張｜時間之流</div>
+                <div class="text-[11px] text-purple-200/75">過去 / 現在 / 未來</div>
+              </button>
+              <button type="button" data-count="5" onclick="selectSpread(5, this)"
+                class="spread-btn p-2.5 rounded-xl border border-purple-500/30 bg-purple-950/60 text-left hover:border-amber-400/50 transition">
+                <div class="text-xs font-bold text-purple-100">5 張｜深度剖析</div>
+                <div class="text-[11px] text-purple-200/75">現況/阻礙/潛意識/建議/結果</div>
+              </button>
+              <button type="button" data-count="10" onclick="selectSpread(10, this)"
+                class="spread-btn p-2.5 rounded-xl border border-purple-500/30 bg-purple-950/60 text-left hover:border-amber-400/50 transition">
+                <div class="text-xs font-bold text-purple-100">10 張｜塞爾特十字</div>
+                <div class="text-[11px] text-purple-200/75">全方位局勢與因果解析</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 抽牌方式選擇 -->
+          <div class="flex flex-col justify-between">
+            <div>
+              <label class="block text-xs font-medium text-amber-200/90 mb-2">4. 選擇抽牌儀式</label>
+              <div class="grid grid-cols-2 gap-2" id="drawModeSelector">
+                <button type="button" data-mode="auto" onclick="selectDrawMode('auto', this)"
+                  class="mode-btn p-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-left transition">
+                  <div class="text-xs font-bold text-amber-200">⚡ 自動洗牌抽牌</div>
+                  <div class="text-[11px] text-purple-200/75">系統洗牌後一鍵抽出</div>
+                </button>
+                <button type="button" data-mode="fan" onclick="selectDrawMode('fan', this)"
+                  class="mode-btn p-2.5 rounded-xl border border-purple-500/30 bg-purple-950/60 text-left hover:border-amber-400/50 transition">
+                  <div class="text-xs font-bold text-purple-100">🌙 半圓扇形手抽</div>
+                  <div class="text-[11px] text-purple-200/75">滑動78張牌扇憑直覺點選</div>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" onclick="startDivination()"
+              class="btn-gold w-full py-3.5 px-5 rounded-xl text-sm sm:text-base mt-4 flex items-center justify-center gap-2 tracking-wide">
+              <span>🔮 開始洗牌並感應牌陣</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 2A：洗牌過場動畫區 -->
+      <div id="shufflingPanel" class="hidden mystic-panel rounded-2xl p-8 text-center space-y-5">
+        <div class="relative w-28 h-44 mx-auto">
+          <div class="tarot-back w-full h-full rounded-xl absolute inset-0 shuffling shadow-2xl">
+            <div class="w-20 h-36 border border-amber-400/50 rounded-lg flex items-center justify-center">
+              <span class="text-3xl text-amber-300">☀️</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="font-serif-tc text-lg font-bold text-amber-200">正在洗牌並連結你的問題能量⋯</h3>
+          <p id="shufflingQuestionPreview" class="text-xs text-purple-200/80 mt-1 max-w-md mx-auto"></p>
+        </div>
+      </div>
+
+      <!-- 步驟 2B：半圓扇形手抽互動區 -->
+      <div id="fanDrawPanel" class="hidden mystic-panel rounded-2xl p-4 sm:p-6 space-y-3 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif-tc text-base sm:text-lg font-bold text-amber-200">
+              🌙 左右滑動牌扇，憑直覺點選 <span id="fanRemainingCount" class="text-amber-400 underline">1</span> 張牌
+            </h3>
+            <p class="text-xs text-purple-200/75">拖曳滑動瀏覽 78 張牌背，輕點有感應的牌即可抽出</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="autoCompleteFanPick()"
+              class="text-xs px-3 py-1.5 rounded-lg bg-purple-900/80 border border-amber-500/30 text-amber-200 hover:bg-purple-800">
+              幫我完成剩餘抽牌
+            </button>
+            <button type="button" onclick="resetToSetup()"
+              class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800/80 text-purple-200 hover:text-white">
+              取消
+            </button>
+          </div>
+        </div>
+
+        <!-- 已選牌槽位預覽 -->
+        <div id="pickedSlotsBar" class="flex items-center justify-center gap-2 py-1 flex-wrap"></div>
+
+        <!-- 半圓扇形互動舞台 -->
+        <div id="fanViewport" class="fan-viewport rounded-xl bg-[#0c071a]/70 border border-amber-500/15">
+          <div id="fanDeckContainer" class="w-full h-full relative"></div>
+          <div class="absolute bottom-2 inset-x-0 text-center pointer-events-none">
+            <span class="text-[11px] px-3 py-0.5 rounded-full bg-black/50 text-amber-200/80 border border-amber-500/20">
+              ◀ 左右滑動旋轉牌扇 • 點擊抽取 ▶
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 3：抽牌結果與深度解讀區 -->
+      <div id="readingResultPanel" class="hidden space-y-5">
+
+        <!-- 頂部操作與問題標題卡 -->
+        <div class="mystic-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="resultTagBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">#每日運勢</span>
+              <span id="resultDateBadge" class="text-xs text-purple-300/80">2026-12-08</span>
+              <span id="resultSpreadBadge" class="text-xs text-purple-300/80">• 1 張每日直覺</span>
+            </div>
+            <h2 id="resultQuestionTitle" class="font-serif-tc text-base sm:text-lg font-bold text-white">
+              問題：今天整體需要注意什麼？
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openShareModal()"
+              class="btn-gold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+              <span>📸 生成限動分享卡</span>
+            </button>
+            <button type="button" onclick="resetToSetup()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-purple-950/90 border border-amber-500/30 text-amber-200 hover:bg-purple-900 transition">
+              重新占卜
+            </button>
+          </div>
+        </div>
+
+        <!-- 橫向可滑動牌陣展示區 -->
+        <div class="mystic-panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-amber-200">✨ 點擊牌面可檢視單張詳解（支援左右滑動檢視多張牌陣）</span>
+            <button type="button" onclick="flipAllCards()" class="text-xs text-amber-300 hover:underline">全部翻開</button>
+          </div>
+          <div id="cardsDisplayRow" class="flex gap-3 sm:gap-4 overflow-x-auto pb-3 pt-1 px-1 snap-x">
+            <!-- 動態插入抽取的卡牌 -->
+          </div>
+        </div>
+
+        <!-- 核心問題直接回答（結論指引） -->
+        <div class="mystic-panel rounded-2xl p-5 sm:p-6 border-2 border-amber-400/45 bg-gradient-to-br from-[#1d133a]/90 to-[#120b24]/95 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🌟</span>
+            <h3 class="font-serif-tc text-lg sm:text-xl font-bold gold-gradient-text">核心問題直接回答（結論指引）</h3>
+          </div>
+          <div id="directAnswerBox" class="text-sm sm:text-base text-purple-50 leading-relaxed space-y-2.5 font-normal">
+            <!-- 動態產生綜合解答 -->
+          </div>
+          <div class="pt-2 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200/80">
+            <span>✅ 本次占卜已自動儲存至「占卜日誌」</span>
+            <button type="button" onclick="switchTab('calendar')" class="underline hover:text-amber-300">前往日誌寫下備註 →</button>
+          </div>
+        </div>
+
+        <!-- 逐張牌陣位置深度解析 -->
+        <div class="space-y-3">
+          <h3 class="font-serif-tc text-base sm:text-lg font-bold text-amber-200 px-1">📖 逐張牌陣位置深度解析</h3>
+          <div id="detailedCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- 動態產生每張牌的解析卡片 -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 分頁二：占卜日誌、事後驗證與統計 ==================== -->
+    <section id="viewCalendar" class="hidden space-y-5">
+
+      <!-- 月度能量統計回顧卡片 -->
+      <div class="mystic-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/15 pb-3">
+          <div>
+            <h2 class="font-serif-tc text-lg font-bold text-amber-200">📊 本月心靈能量與抽牌統計</h2>
+            <p class="text-xs text-purple-200/75">自動彙整你的高頻牌卡、元素傾向與提問焦點</p>
+          </div>
+          <!-- 備份與還原按鈕 -->
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportJournalJSON()"
+              class="px-3 py-1.5 rounded-xl text-xs bg-purple-950/90 border border-amber-500/35 text-amber-200 hover:bg-purple-900 transition flex items-center gap-1">
+              <span>📤 匯出備份 (JSON)</span>
+            </button>
+            <label class="px-3 py-1.5 rounded-xl text-xs bg-purple-950/90 border border-purple-400/35 text-purple-200 hover:bg-purple-900 transition cursor-pointer flex items-center gap-1">
+              <span>📥 匯入還原</span>
+              <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJournalJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div id="monthlyStatsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- 動態產生統計數據 -->
+        </div>
+      </div>
+
+      <!-- 互動月曆與標籤篩選 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左側月曆 -->
+        <div class="lg:col-span-6 mystic-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="changeCalendarMonth(-1)" class="p-2 rounded-lg bg-purple-950/80 text-amber-200 hover:bg-purple-900">◀</button>
+            <h3 id="calendarMonthTitle" class="font-serif-tc text-base sm:text-lg font-bold text-amber-200">2026 年 12 月</h3>
+            <button type="button" onclick="changeCalendarMonth(1)" class="p-2 rounded-lg bg-purple-950/80 text-amber-200 hover:bg-purple-900">▶</button>
+          </div>
+
+          <div class="grid grid-cols-7 text-center text-[11px] text-purple-300/75 font-medium">
+            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+          </div>
+
+          <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5">
+            <!-- 動態產生日期格子 -->
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-purple-300/75 pt-1 border-t border-amber-500/15">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 有占卜紀錄</span>
+            <button type="button" onclick="showAllRecords()" class="text-amber-300 hover:underline">顯示全部紀錄</button>
+          </div>
+        </div>
+
+        <!-- 右側紀錄列表與事後驗證筆記 -->
+        <div class="lg:col-span-6 mystic-panel rounded-2xl p-4 sm:p-5 space-y-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="journalListTitle" class="font-serif-tc text-base font-bold text-amber-200">📝 占卜紀錄與事後驗證</h3>
+            <select id="journalTagFilter" onchange="renderJournalList()"
+              class="text-xs rounded-lg bg-purple-950 border border-amber-500/30 text-amber-100 px-2.5 py-1.5 outline-none">
+              <option value="ALL">全部標籤</option>
+              <option value="#每日運勢">#每日運勢</option>
+              <option value="#工作職場">#工作職場</option>
+              <option value="#感情關係">#感情關係</option>
+              <option value="#財運決策">#財運決策</option>
+              <option value="#自我成長">#自我成長</option>
+            </select>
+          </div>
+
+          <div id="journalEntriesList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+            <!-- 動態產生紀錄卡片與事後驗證輸入框 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 彈窗：IG 限時動態分享卡 (9:16) ==================== -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="mystic-panel rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-4 border border-amber-400/50 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-tc text-base sm:text-lg font-bold text-amber-200">📸 每日占卜限時動態卡 (9:16)</h3>
+        <button type="button" onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-purple-950 text-purple-200 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex justify-center bg-[#090512] p-2 rounded-xl border border-amber-500/20">
+        <canvas id="shareCanvas" width="540" height="960" class="w-full max-w-[270px] h-auto rounded-lg shadow-2xl"></canvas>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button type="button" onclick="downloadShareCard()" class="btn-gold flex-1 py-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+          <span>⬇️ 下載圖片存入手機</span>
+        </button>
+        <button type="button" onclick="closeShareModal()" class="px-4 py-3 rounded-xl text-sm bg-purple-950 text-purple-200 border border-purple-500/30">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-xl transition-opacity">
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 完整 78 張偉特塔羅牌資料庫 (22 大阿爾克那 + 56 小阿爾克那)
+       ========================================================================== */
+    const MAJOR_ARCANA = [
+      { id: 0, num: "0", name: "愚者", en: "The Fool", element: "風", symbol: "🃏", color: "#fbbf24",
+        upKey: "新的開始、純真無畏、冒險精神、自由信任",
+        revKey: "魯莽衝動、缺乏計畫、逃避責任、盲目冒險",
+        upDesc: "宇宙正為你開啟一扇全新的大門。放下過度的擔憂與包袱，帶著好奇心與信任踏出第一步，意想不到的驚喜正等著你。",
+        revDesc: "目前可能因為太急躁或缺乏周全思考而容易踩空。建議先停下腳步檢視細節，別在還沒看清路況時就貿然下注。" },
+      { id: 1, num: "I", name: "魔術師", en: "The Magician", element: "風", symbol: "🪄", color: "#f59e0b",
+        upKey: "創造力、資源具足、行動顯化、溝通掌控",
+        revKey: "精力分散、欺瞞誤導、缺乏自信、計畫停滯",
+        upDesc: "你手上已經握有達成目標所需的一切工具與能力！現在正是把想法化為實際行動的最佳時機，主動出擊就能掌握主導權。",
+        revDesc: "想法很多但執行力不夠集中，或容易被表面話術干擾。把注意力收回到最核心的一件事上，避免同時開太多戰場。" },
+      { id: 2, num: "II", name: "女祭司", en: "The High Priestess", element: "水", symbol: "🌙", color: "#818cf8",
+        upKey: "直覺洞察、靜觀其變、內在智慧、隱藏真相",
+        revKey: "情緒壓抑、忽略直覺、表面盲從、資訊混亂",
+        upDesc: "答案不在外界的喧囂裡，而在你安靜下來的直覺之中。現階段適合低調觀察、收集資訊，不必急著表態或做重大決定。",
+        revDesc: "你可能太過理智分析或受他人意見左右，反而忽略了心底最真實的警訊。給自己一點獨處時間，重新傾聽內在聲音。" },
+      { id: 3, num: "III", name: "皇后", en: "The Empress", element: "土", symbol: "👑", color: "#34d399",
+        upKey: "豐盛滋養、魅力綻放、感官享受、溫柔包容",
+        revKey: "過度依賴、停滯懶散、情緒勒索、自我消耗",
+        upDesc: "這是一段充滿溫暖、創造力與豐收能量的時期。好好照顧自己的身心需求，用包容與耐心經營關係與計畫，成果會自然成熟。",
+        revDesc: "過度付出卻忘了留時間滋養自己，或容易在舒適圈裡拖延。先找回內在的安全感與界線，別一味討好外界。" },
+      { id: 4, num: "IV", name: "皇帝", en: "The Emperor", element: "火", symbol: "🏛️", color: "#ef4444",
+        upKey: "秩序規則、領導權威、穩固根基、理性決斷",
+        revKey: "剛愎自用、過度控制、缺乏彈性、壓力過載",
+        upDesc: "現在需要拿出魄力、建立清晰的規則與執行標準。用理性與結構化的方式推進事務，你能成為穩定局面的關鍵支柱。",
+        revDesc: "太想掌控所有細節反而讓自己與身邊的人喘不過氣。試著適度放權並保持彈性，硬碰硬並不能解決眼前的僵局。" },
+      { id: 5, num: "V", name: "教皇", en: "The Hierophant", element: "土", symbol: "🔑", color: "#d97706",
+        upKey: "傳統規範、貴人指點、學習傳承、正統途徑",
+        revKey: "打破常規、盲從權威、觀念衝突、尋求新路",
+        upDesc: "遵循既有制度、向有經驗的前輩或專業人士請教，能幫你少走許多冤枉路。誠信與穩健的態度會為你帶來可靠的支援。",
+        revDesc: "舊有的規則或他人的期待正限制你的發揮。不必為了迎合傳統而委屈自己，勇敢嘗試更適合現況的新方法。" },
+      { id: 6, num: "VI", name: "戀人", en: "The Lovers", element: "風", symbol: "💞", color: "#f472b6",
+        upKey: "真誠連結、重要抉擇、價值契合、和諧合作",
+        revKey: "溝通失衡、猶豫不決、價值觀分歧、逃避選擇",
+        upDesc: "無論在感情或合作上，這都代表彼此磁場契合、真誠交流的時刻。面臨選擇時，請跟隨你內心最認同的價值觀做決定。",
+        revDesc: "內心對某個選擇仍存有矛盾，或關係中出現期待落差。先釐清自己真正想要的是什麼，別在混亂中做出妥協。" },
+      { id: 7, num: "VII", name: "戰車", en: "The Chariot", element: "水", symbol: "🛡️", color: "#38bdf8",
+        upKey: "意志勝利、全力衝刺、克服阻礙、目標明確",
+        revKey: "方向失控、急躁挫折、內在拉扯、動力不足",
+        upDesc: "只要鎖定目標並集中意志力，你就能突破眼前的阻礙並取得勝利！這是一張鼓勵你果斷前進、不輕易妥協的行動牌。",
+        revDesc: "內心兩股力量正在拉扯，導致衝勁無法集中甚至偏離軌道。先暫停踩煞車，重新校準方向再出發。" },
+      { id: 8, num: "VIII", name: "力量", en: "Strength", element: "火", symbol: "🦁", color: "#fb923c",
+        upKey: "以柔克剛、內在勇氣、耐心馴服、自信從容",
+        revKey: "自我懷疑、情緒失控、軟弱退縮、過度焦慮",
+        upDesc: "真正的強大不是硬碰硬，而是溫柔而堅定的耐心。相信自己有足夠的韌性化解難題，保持冷靜與善意就能掌握全局。",
+        revDesc: "近期可能因為疲憊或自我懷疑而容易煩躁。別對自己太苛刻，先安撫內在的不安，恢復平靜後力量自然會回來。" },
+      { id: 9, num: "IX", name: "隱者", en: "The Hermit", element: "土", symbol: "🏮", color: "#a78bfa",
+        upKey: "內省沉澱、尋求真理、獨立思考、遠離喧囂",
+        revKey: "孤立封閉、逃避現實、過度鑽牛角尖、拒絕協助",
+        upDesc: "暫時抽離外界的社交與雜音，給自己一段安靜思考的空間。當你把燈火照向內心，真正有價值的答案就會浮現。",
+        revDesc: "過度的自我封閉或反覆糾結，反而讓你看不見外界的善意與出路。試著打開心門，與信任的人聊聊你的想法。" },
+      { id: 10, num: "X", name: "命運之輪", en: "Wheel of Fortune", element: "火", symbol: "☸️", color: "#eab308",
+        upKey: "轉機降臨、順勢而為、幸運契機、週期更替",
+        revKey: "時機未到、意外波折、抗拒改變、重複循環",
+        upDesc: "局勢正在朝對你有利的方向轉動！新的機遇與轉折即將出現，保持開放與敏銳，順著這股潮流果斷把握機會。",
+        revDesc: "外在環境正處於調整期，暫時出現一些不在預期內的變動。保持平常心應對，不強求立刻見效，靜待風向轉變。" },
+      { id: 11, num: "XI", name: "正義", en: "Justice", element: "風", symbol: "⚖️", color: "#60a5fa",
+        upKey: "公平客觀、因果平衡、理性判斷、誠實負責",
+        revKey: "偏頗不公、逃避責任、猶豫難斷、標準失衡",
+        upDesc: "一切都將回到公平與客觀的軌道上，過去的努力與選擇都會得到相應的回報。用事實與邏輯做決定，問心無愧即可。",
+        revDesc: "目前可能因為情緒偏見或資訊不對稱而難以做出公正判斷。先放下主觀成見，把所有條件攤開來冷靜檢視。" },
+      { id: 12, num: "XII", name: "倒吊人", en: "The Hanged Man", element: "水", symbol: "🙃", color: "#2dd4bf",
+        upKey: "換位思考、暫停等待、捨得放下、視角翻轉",
+        revKey: "無謂犧牲、固執僵化、拖延不前、心生怨懟",
+        upDesc: "眼前的停滯並非壞事，而是宇宙邀請你換個角度看世界。暫時放下控制欲，退一步觀察，你會發現全新的突破口。",
+        revDesc: "一直在做沒有回報的付出，卻又不甘心放手。問問自己這份堅持是否值得，適時止損才能迎來真正的解脫。" },
+      { id: 13, num: "XIII", name: "死神", en: "Death", element: "水", symbol: "🦋", color: "#94a3b8",
+        upKey: "徹底結束、蛻變重生、告別過去、迎接新生",
+        revKey: "抗拒結束、沉溺過去、停滯不前、害怕改變",
+        upDesc: "某個舊階段已經完成它的使命，該是勇敢告別的時候了。唯有徹底清理不再適合的人事物，嶄新的生命力才能進駐。",
+        revDesc: "明知道某些習慣或關係已經行不通，卻因為害怕未知而緊抓不放。放下對過去的執著，轉化才會真正開始。" },
+      { id: 14, num: "XIV", name: "節制", en: "Temperance", element: "火", symbol: "🏺", color: "#38bdf8",
+        upKey: "平衡調和、耐心融合、溝通順暢、身心療癒",
+        revKey: "失衡極端、急躁失調、溝通不良、過度消耗",
+        upDesc: "保持中庸與耐心，把不同的想法與資源巧妙融合，就能找到最和諧的解決之道。循序漸進會比急功近利更穩妥。",
+        revDesc: "生活步調或情緒正處於失衡狀態，容易走極端或因急躁而說錯話。先調整作息與呼吸，讓身心回到穩定的節奏。" },
+      { id: 15, num: "XV", name: "惡魔", en: "The Devil", element: "土", symbol: "⛓️", color: "#f43f5e",
+        upKey: "慾望執著、物質誘惑、束縛慣性、看清執念",
+        revKey: "掙脫枷鎖、覺醒獨立、戒除惡習、重獲自由",
+        upDesc: "檢視一下是不是被某種焦慮、物質慾望或習慣性模式困住了。其實鎖鏈並不牢靠，只要你願意看清真相，隨時都能轉身離開。",
+        revDesc: "你正在逐漸擺脫過去的執念、壓力或不良關係！繼續保持這份清醒，你已經拿回屬於自己的自主權。" },
+      { id: 16, num: "XVI", name: "高塔", en: "The Tower", element: "火", symbol: "⚡", color: "#ef4444",
+        upKey: "突發劇變、打破假象、真相揭露、重建契機",
+        revKey: "勉強維持、延遲危機、內部動盪、害怕崩解",
+        upDesc: "突如其來的變化雖然令人震驚，但它正在幫你震碎原本就不穩固的結構。接納這場洗禮，廢墟之上才能蓋出更真實的城堡。",
+        revDesc: "某些問題早已存在，但你仍在硬撐維持表面和平。與其等它全面爆發，不如趁現在主動面對並進行調整。" },
+      { id: 17, num: "XVII", name: "星星", en: "The Star", element: "風", symbol: "⭐", color: "#fde047",
+        upKey: "希望曙光、靈感湧現、心靈療癒、平靜信任",
+        revKey: "信心動搖、期待落空、悲觀疲憊、靈感枯竭",
+        upDesc: "風雨過後的夜空最為清澈，希望與療癒的能量正溫柔包圍著你。保持樂觀與真誠，你的願望正在一步步靠近實現。",
+        revDesc: "暫時感到有些迷茫或對未來失去熱情。別急著逼自己發光，允許自己先好好休息，重新找回內在的信任感。" },
+      { id: 18, num: "XVIII", name: "月亮", en: "The Moon", element: "水", symbol: "🌕", color: "#c084fc",
+        upKey: "潛意識浮現、迷霧不安、直覺夢境、表象模糊",
+        revKey: "迷霧漸散、看清真相、恐懼消退、情緒釋放",
+        upDesc: "眼前的局勢還籠罩在迷霧中，許多擔憂其實來自內心的想像與不安。現在不要急著下定論，多留意直覺與細節，真相會慢慢浮現。",
+        revDesc: "原本讓你感到困惑或焦慮的事情正逐漸明朗！恐懼正在消退，你開始能看清事情原本的樣貌。" },
+      { id: 19, num: "XIX", name: "太陽", en: "The Sun", element: "火", symbol: "☀️", color: "#facc15",
+        upKey: "光明成功、喜悅活力、坦誠清晰、正能量滿滿",
+        revKey: "暫時陰霾、過度樂觀、活力略減、延遲喜悅",
+        upDesc: "這是塔羅中最充滿陽光與祝福的牌之一！陰霾一掃而空，你的努力將獲得公開肯定，帶著自信與熱情去享受這份喜悅吧。",
+        revDesc: "好運與成果其實就在不遠處，只是目前進度稍微慢了一點，或你對自己要求太高而忘了享受過程。放輕鬆，陽光依然在。" },
+      { id: 20, num: "XX", name: "審判", en: "Judgement", element: "火", symbol: "📯", color: "#f97316",
+        upKey: "覺醒召喚、重要決定、過去結算、重生契機",
+        revKey: "猶豫逃避、自我批判、錯過良機、難以釋懷",
+        upDesc: "你正站在一個關鍵的轉折點，過去累積的經驗都在此刻匯聚成明確的召喚。勇敢做出決定、原諒過去的不足，迎接全新的自己。",
+        revDesc: "過度沉浸在後悔或自我懷疑中，反而讓你遲遲不敢跨出下一步。放下對自己的嚴苛審判，現在重新開始永遠不晚。" },
+      { id: 21, num: "XXI", name: "世界", en: "The World", element: "土", symbol: "🌍", color: "#10b981",
+        upKey: "圓滿達成、階段完成、整合和諧、邁向新高度",
+        revKey: "差臨門一腳、未竟全功、缺乏收尾、停滯延遲",
+        upDesc: "恭喜你！一個重要的循環即將畫下圓滿句點，你的付出終於開花結果。好好慶祝這份成就，並準備好迎接下一個更廣闊的舞台。",
+        revDesc: "距離目標只差最後一步，但可能因為細節沒收尾或心態鬆懈而稍微延遲。堅持把最後一哩路走完，圓滿就在眼前。" }
+    ];
+
+    const SUITS = [
+      { key: "wands", name: "權杖", en: "Wands", element: "火", symbol: "🔥", color: "#fb923c",
+        themeUp: "行動力、熱情創造、事業推進與積極突破",
+        themeRev: "急躁衝動、精力耗竭、計畫受阻或方向分散" },
+      { key: "cups", name: "聖杯", en: "Cups", element: "水", symbol: "🏆", color: "#38bdf8",
+        themeUp: "情感交流、直覺感受、人際和諧與內心滿足",
+        themeRev: "情緒波動、期待落空、過度敏感或情感壓抑" },
+      { key: "swords", name: "寶劍", en: "Swords", element: "風", symbol: "⚔️", color: "#a5b4fc",
+        themeUp: "理性思考、清晰決斷、溝通真相與突破迷障",
+        themeRev: "思慮過度、言語衝突、焦慮內耗或逃避現實" },
+      { key: "pentacles", name: "錢幣", en: "Pentacles", element: "土", symbol: "🪙", color: "#34d399",
+        themeUp: "務實累積、財務穩健、工作成果與現實保障",
+        themeRev: "財務緊縮、過度執著物質、進度緩慢或缺乏安全感" }
+    ];
+
+    const MINOR_RANKS = [
+      { rank: 1, label: "王牌", en: "Ace",
+        up: "全新的契機與種子正在萌芽，把握這股純粹的能量主動開創。",
+        rev: "新計畫的啟動時機尚未完全成熟，或初期容易因為準備不足而延遲。" },
+      { rank: 2, label: "二", en: "Two",
+        up: "站在選擇與平衡的路口，需要冷靜評估兩方資源並做出協調。",
+        rev: "陷入猶豫不決或內外失衡，過度糾結反而錯過最佳決策點。" },
+      { rank: 3, label: "三", en: "Three",
+        up: "初步的努力已經看見成果，團隊合作與向外拓展將帶來好消息。",
+        rev: "溝通配合出現落差，或預期中的進展稍微延後，需要重新對齊目標。" },
+      { rank: 4, label: "四", en: "Four",
+        up: "進入穩定、鞏固與休憩的階段，先守住現有成果並整理步伐。",
+        rev: "過度安於現狀或抗拒變動，也可能因為緊抓不放而感到內心緊繃。" },
+      { rank: 5, label: "五", en: "Five",
+        up: "出現短暫的競爭、衝突或失落感，這是成長必經的磨合與考驗。",
+        rev: "衝突與低潮正在逐漸平息，你開始從挫折中吸取教訓並找回平衡。" },
+      { rank: 6, label: "六", en: "Six",
+        up: "和諧順暢、獲得肯定與支持，過去的付出正轉化為溫暖的回饋。",
+        rev: "過度在意他人眼光或停留在過去的回憶裡，需要重新找回自我價值。" },
+      { rank: 7, label: "七", en: "Seven",
+        up: "需要耐心堅持、策略評估與防禦底線，別被眼前的混亂動搖信念。",
+        rev: "感到有些疲憊或想走捷徑，先檢視方向是否正確，避免白費力氣。" },
+      { rank: 8, label: "八", en: "Eight",
+        up: "能量快速流動、專注投入與突破限制，事情正朝向明確結果加速推進。",
+        rev: "感覺被困在原地或步調失控，其實只要換個思維就能解開自我設限。" },
+      { rank: 9, label: "九", en: "Nine",
+        up: "距離終點只差最後一步，保持警覺與韌性，你的努力即將收成。",
+        rev: "壓力累積到臨界點或過度防衛，適度放鬆與信任他人能減輕負擔。" },
+      { rank: 10, label: "十", en: "Ten",
+        up: "能量達到頂峰與完整呈現，也提醒你妥善分配責任、迎接新循環。",
+        rev: "背負了過多不屬於自己的重擔，是時候學會放下與重新整理優先順序。" },
+      { rank: 11, label: "侍者", en: "Page",
+        up: "帶來新的消息、學習機會與純真的好奇心，保持開放心態去探索。",
+        rev: "容易三分鐘熱度或被不成熟的想法干擾，先把基本功打穩再行動。" },
+      { rank: 12, label: "騎士", en: "Knight",
+        up: "充滿行動力與鮮明態度，朝著目標果斷推進，展現你的執行魄力。",
+        rev: "步調過快容易忽略細節，或顯得情緒化與固執，記得穩住節奏。" },
+      { rank: 13, label: "皇后", en: "Queen",
+        up: "成熟、溫暖且具備高度洞察力，用從容與專業魅力影響周遭局勢。",
+        rev: "內在安全感略顯不足，容易過度操心或情緒化，先照顧好自己的感受。" },
+      { rank: 14, label: "國王", en: "King",
+        up: "具備格局、掌控力與成熟智慧，能夠穩健地做出關鍵決策並帶領局面。",
+        rev: "容易顯得過於強勢或固執己見，多傾聽不同聲音會讓你的領導更有力量。" }
+    ];
+
+    // 組合出完整 78 張偉特塔羅牌組
+    function buildFullTarotDeck() {
+      const deck = [];
+      MAJOR_ARCANA.forEach(m => {
+        deck.push({
+          uid: `major-${m.id}`,
+          type: 'major',
+          num: m.num,
+          name: m.name,
+          en: m.en,
+          element: m.element,
+          symbol: m.symbol,
+          color: m.color,
+          upKey: m.upKey,
+          revKey: m.revKey,
+          upDesc: m.upDesc,
+          revDesc: m.revDesc
+        });
+      });
+
+      SUITS.forEach(suit => {
+        MINOR_RANKS.forEach(r => {
+          deck.push({
+            uid: `${suit.key}-${r.rank}`,
+            type: 'minor',
+            suit: suit.key,
+            suitName: suit.name,
+            rank: r.rank,
+            num: r.rank <= 10 ? String(r.rank) : r.en[0],
+            name: `${suit.name}${r.label}`,
+            en: `${r.en} of ${suit.en}`,
+            element: suit.element,
+            symbol: suit.symbol,
+            color: suit.color,
+            upKey: `${suit.name}正位：${suit.themeUp.split('、').slice(0, 2).join('、')}、${r.label}階段推進`,
+            revKey: `${suit.name}逆位：${suit.themeRev.split('、').slice(0, 2).join('、')}、需要調整步調`,
+            upDesc: `【${suit.name}・${suit.element}元素】代表${suit.themeUp}。${r.up}`,
+            revDesc: `【${suit.name}逆位・${suit.element}元素】提醒留意${suit.themeRev}。${r.rev}`
+          });
+        });
+      });
+      return deck;
+    }
+
+    const FULL_DECK = buildFullTarotDeck();
+
+    // 牌陣位置定義
+    const SPREAD_POSITIONS = {
+      1: ["今日核心指引"],
+      3: ["過去根源", "現在處境", "未來發展"],
+      5: ["核心現況", "主要阻礙", "潛意識與內在", "行動建議", "最終趨勢"],
+      10: [
+        "1. 現況核心", "2. 眼前挑戰/助力", "3. 潛意識根源", "4. 過去影響",
+        "5. 顯意識目標", "6. 近期未來", "7. 自我態度", "8. 外在環境",
+        "9. 希望與恐懼", "10. 最終結果"
+      ]
+    };
+
+    /* ==========================================================================
+       2. 應用程式狀態與 Web Audio API 音效系統
+       ========================================================================== */
+    const STORAGE_KEY = 'daily_tarot_journal_v2';
+
+    let appState = {
+      selectedTag: '#每日運勢',
+      spreadCount: 1,
+      drawMode: 'auto', // 'auto' | 'fan'
+      allowReversal: true,
+      soundEnabled: true,
+      currentReading: null,
+      journal: [],
+      calYear: 2026,
+      calMonth: 11, // 0-indexed (11 = 12月)
+      selectedDateFilter: null
+    };
+
+    // Web Audio API 柔和洗牌與翻牌音效
+    let audioCtx = null;
+    function playMysticSound(type = 'flip') {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'flip') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === 'shuffle') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === 'chime') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(990, now + 0.35);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+      } catch (e) {
+        // 忽略瀏覽器音訊限制錯誤
+      }
+    }
+
+    function triggerHaptic(ms = 20) {
+      if (appState.soundEnabled && navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = appState.soundEnabled ? '音效開' : '靜音';
+      showToast(appState.soundEnabled ? '已開啟音效與觸覺回饋' : '已切換為靜音模式');
+    }
+
+    /* ==========================================================================
+       3. 初始化與儲存讀取
+       ========================================================================== */
+    function initApp() {
+      const today = new Date();
+      appState.calYear = today.getFullYear();
+      appState.calMonth = today.getMonth();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            appState.journal = parsed;
+          }
+        }
+      } catch (e) {
+        console.error('讀取紀錄失敗', e);
+      }
+
+      updateJournalBadge();
+      renderCalendar();
+      renderMonthlyStats();
+      renderJournalList();
+    }
+
+    function saveJournalToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.journal));
+      } catch (e) {
+        showToast('儲存空間已滿，建議先匯出 JSON 備份');
+      }
+      updateJournalBadge();
+    }
+
+    function updateJournalBadge() {
+      document.getElementById('journalCountBadge').textContent = appState.journal.length;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    /* ==========================================================================
+       4. 提問設定與抽牌儀式控制
+       ========================================================================== */
+    function switchTab(tabName) {
+      const divView = document.getElementById('viewDivination');
+      const calView = document.getElementById('viewCalendar');
+      const tabDiv = document.getElementById('tabDivination');
+      const tabCal = document.getElementById('tabCalendar');
+
+      if (tabName === 'divination') {
+        divView.classList.remove('hidden');
+        calView.classList.add('hidden');
+        tabDiv.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-amber-500 text-slate-950 font-bold shadow';
+        tabCal.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-purple-200 hover:text-white relative';
+      } else {
+        divView.classList.add('hidden');
+        calView.classList.remove('hidden');
+        tabCal.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-amber-500 text-slate-950 font-bold shadow relative';
+        tabDiv.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-purple-200 hover:text-white';
+        renderCalendar();
+        renderMonthlyStats();
+        renderJournalList();
+      }
+    }
+
+    function toggleReversalMode() {
+      appState.allowReversal = !appState.allowReversal;
+      const btn = document.getElementById('reversalToggleBtn');
+      if (appState.allowReversal) {
+        btn.textContent = '正逆位混合';
+        btn.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 transition';
+      } else {
+        btn.textContent = '僅限正位';
+        btn.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-purple-800/50 text-purple-200 border border-purple-400/40 transition';
+      }
+    }
+
+    function selectTag(btn) {
+      appState.selectedTag = btn.dataset.tag;
+      document.querySelectorAll('.tag-btn').forEach(b => {
+        b.className = 'tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-950/70 text-purple-200 border border-purple-500/30 hover:border-amber-400/50 transition';
+      });
+      btn.className = 'tag-btn px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500 text-slate-950 font-bold shadow transition';
+    }
+
+    function applyPromptTemplate(text, tag) {
+      document.getElementById('questionInput').value = text;
+      const targetBtn = document.querySelector(`.tag-btn[data-tag="${tag}"]`);
+      if (targetBtn) selectTag(targetBtn);
+      triggerHaptic(12);
+    }
+
+    function clearQuestion() {
+      document.getElementById('questionInput').value = '';
+    }
+
+    function selectSpread(count, btn) {
+      appState.spreadCount = count;
+      document.querySelectorAll('.spread-btn').forEach(b => {
+        b.className = 'spread-btn p-2.5 rounded-xl border border-purple-500/30 bg-purple-950/60 text-left hover:border-amber-400/50 transition';
+        b.querySelector('div:first-child').className = 'text-xs font-bold text-purple-100';
+      });
+      btn.className = 'spread-btn p-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-left transition';
+      btn.querySelector('div:first-child').className = 'text-xs font-bold text-amber-200';
+    }
+
+    function selectDrawMode(mode, btn) {
+      appState.drawMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn p-2.5 rounded-xl border border-purple-500/30 bg-purple-950/60 text-left hover:border-amber-400/50 transition';
+        b.querySelector('div:first-child').className = 'text-xs font-bold text-purple-100';
+      });
+      btn.className = 'mode-btn p-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-left transition';
+      btn.querySelector('div:first-child').className = 'text-xs font-bold text-amber-200';
+    }
+
+    // Fisher-Yates 洗牌演算法
+    function getShuffledDeck() {
+      const copy = [...FULL_DECK];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.map(card => ({
+        ...card,
+        isReversed: appState.allowReversal ? Math.random() < 0.38 : false
+      }));
+    }
+
+    function startDivination() {
+      const rawQ = document.getElementById('questionInput').value.trim();
+      const question = rawQ || '今日整體運勢與宇宙給我的核心指引';
+
+      document.getElementById('setupPanel').classList.add('hidden');
+      document.getElementById('readingResultPanel').classList.add('hidden');
+      document.getElementById('fanDrawPanel').classList.add('hidden');
+
+      const shuffleEl = document.getElementById('shufflingPanel');
+      document.getElementById('shufflingQuestionPreview').textContent = `「${question}」`;
+      shuffleEl.classList.remove('hidden');
+
+      playMysticSound('shuffle');
+      triggerHaptic(30);
+
+      setTimeout(() => {
+        shuffleEl.classList.add('hidden');
+        const shuffled = getShuffledDeck();
+        if (appState.drawMode === 'auto') {
+          const drawn = shuffled.slice(0, appState.spreadCount);
+          finalizeReading(question, drawn);
+        } else {
+          initFanDrawMode(question, shuffled);
+        }
+      }, 950);
+    }
+
+    function resetToSetup() {
+      document.getElementById('setupPanel').classList.remove('hidden');
+      document.getElementById('shufflingPanel').classList.add('hidden');
+      document.getElementById('fanDrawPanel').classList.add('hidden');
+      document.getElementById('readingResultPanel').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       5. 半圓扇形手抽互動邏輯 (支援滑鼠拖曳 & 手指觸控撥動)
+       ========================================================================== */
+    let fanState = {
+      question: '',
+      deck: [],
+      picked: [],
+      rotationAngle: 0,
+      isDragging: false,
+      startX: 0,
+      lastAngle: 0,
+      movedDistance: 0
+    };
+
+    function initFanDrawMode(question, shuffledDeck) {
+      fanState = {
+        question,
+        deck: shuffledDeck,
+        picked: [],
+        rotationAngle: 0,
+        isDragging: false,
+        startX: 0,
+        lastAngle: 0,
+        movedDistance: 0
+      };
+
+      document.getElementById('fanDrawPanel').classList.remove('hidden');
+      updateFanSlotsUI();
+      renderFanDeck();
+      bindFanTouchEvents();
+    }
+
+    function updateFanSlotsUI() {
+      const remaining = appState.spreadCount - fanState.picked.length;
+      document.getElementById('fanRemainingCount').textContent = remaining;
+
+      const positions = SPREAD_POSITIONS[appState.spreadCount];
+      const bar = document.getElementById('pickedSlotsBar');
+      bar.innerHTML = positions.map((pos, idx) => {
+        const pickedCard = fanState.picked[idx];
+        if (pickedCard) {
+          return `<span class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500 text-slate-950 font-bold shadow">✓ ${pos}</span>`;
+        }
+        return `<span class="px-2.5 py-1 rounded-lg text-[11px] bg-purple-950/80 text-purple-300/70 border border-purple-500/30">${pos}</span>`;
+      }).join('');
+    }
+
+    function renderFanDeck() {
+      const container = document.getElementById('fanDeckContainer');
+      const total = fanState.deck.length;
+      const spreadStep = 2.4; // 每張牌的角度間距
+
+      container.innerHTML = fanState.deck.map((card, i) => {
+        const baseAngle = (i - (total - 1) / 2) * spreadStep + fanState.rotationAngle;
+        const isVisible = Math.abs(baseAngle) < 75;
+        const isPicked = fanState.picked.some(p => p.uid === card.uid);
+        return `
+          <div class="fan-card-item ${isPicked ? 'picked' : ''}"
+               data-index="${i}"
+               onclick="handleFanCardClick(${i})"
+               style="transform: rotate(${baseAngle}deg); z-index: ${i + 1}; display: ${isVisible ? 'flex' : 'none'}; align-items: center; justify-content: center;">
+            <div class="w-[62px] h-[112px] border border-amber-400/40 rounded-md flex items-center justify-center pointer-events-none">
+              <span class="text-amber-300/75 text-sm">✦</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateFanTransformsOnly() {
+      const container = document.getElementById('fanDeckContainer');
+      const items = container.children;
+      const total = fanState.deck.length;
+      const spreadStep = 2.4;
+
+      for (let i = 0; i < items.length; i++) {
+        const baseAngle = (i - (total - 1) / 2) * spreadStep + fanState.rotationAngle;
+        if (Math.abs(baseAngle) < 75) {
+          items[i].style.display = 'flex';
+          items[i].style.transform = `rotate(${baseAngle}deg)`;
+        } else {
+          items[i].style.display = 'none';
+        }
+      }
+    }
+
+    function bindFanTouchEvents() {
+      const viewport = document.getElementById('fanViewport');
+      if (viewport.dataset.bound === '1') return;
+      viewport.dataset.bound = '1';
+
+      const onStart = (clientX) => {
+        fanState.isDragging = true;
+        fanState.startX = clientX;
+        fanState.lastAngle = fanState.rotationAngle;
+        fanState.movedDistance = 0;
+      };
+
+      const onMove = (clientX) => {
+        if (!fanState.isDragging) return;
+        const dx = clientX - fanState.startX;
+        fanState.movedDistance = Math.abs(dx);
+        const maxAngle = 85;
+        let nextAngle = fanState.lastAngle + dx * 0.25;
+        nextAngle = Math.max(-maxAngle, Math.min(maxAngle, nextAngle));
+        if (Math.abs(nextAngle - fanState.rotationAngle) > 2.5) {
+          playMysticSound('shuffle');
+        }
+        fanState.rotationAngle = nextAngle;
+        updateFanTransformsOnly();
+      };
+
+      const onEnd = () => {
+        fanState.isDragging = false;
+      };
+
+      viewport.addEventListener('mousedown', e => onStart(e.clientX));
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+
+      viewport.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) onStart(e.touches[0].clientX);
+      }, { passive: true });
+      viewport.addEventListener('touchmove', e => {
+        if (e.touches.length > 0) onMove(e.touches[0].clientX);
+      }, { passive: true });
+      viewport.addEventListener('touchend', onEnd);
+    }
+
+    function handleFanCardClick(index) {
+      if (fanState.movedDistance > 8) return; // 避免滑動誤觸
+      const card = fanState.deck[index];
+      if (!card || fanState.picked.some(p => p.uid === card.uid)) return;
+      if (fanState.picked.length >= appState.spreadCount) return;
+
+      fanState.picked.push(card);
+      playMysticSound('flip');
+      triggerHaptic(25);
+
+      const cardEl = document.querySelector(`.fan-card-item[data-index="${index}"]`);
+      if (cardEl) cardEl.classList.add('picked');
+      updateFanSlotsUI();
+
+      if (fanState.picked.length === appState.spreadCount) {
+        setTimeout(() => {
+          document.getElementById('fanDrawPanel').classList.add('hidden');
+          finalizeReading(fanState.question, fanState.picked);
+        }, 420);
+      }
+    }
+
+    function autoCompleteFanPick() {
+      const remainingPool = fanState.deck.filter(c => !fanState.picked.some(p => p.uid === c.uid));
+      const needed = appState.spreadCount - fanState.picked.length;
+      const extra = remainingPool.slice(0, needed);
+      const finalCards = [...fanState.picked, ...extra];
+      document.getElementById('fanDrawPanel').classList.add('hidden');
+      finalizeReading(fanState.question, finalCards);
+    }
+
+    /* ==========================================================================
+       6. 精緻偉特風格 SVG 牌面渲染器
+       ========================================================================== */
+    function renderCardSVG(card) {
+      const accent = card.color || '#d4af37';
+      const isMajor = card.type === 'major';
+      const bgGradId = `grad-${card.uid}-${Math.random().toString(36).slice(2, 6)}`;
+
+      return `
+        <svg viewBox="0 0 140 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${bgGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fdf8ec" />
+              <stop offset="60%" stop-color="#f3e6c8" />
+              <stop offset="100%" stop-color="#e5d0a1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="140" height="210" fill="url(#${bgGradId})" />
+          <!-- 外框與古典四角星芒 -->
+          <rect x="6" y="6" width="128" height="198" rx="8" fill="none" stroke="#b58922" stroke-width="1.5" />
+          <rect x="10" y="10" width="120" height="190" rx="6" fill="none" stroke="#d4af37" stroke-width="0.7" stroke-dasharray="3 2" />
+          
+          <!-- 頂部編號與元素 -->
+          <text x="70" y="25" text-anchor="middle" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#4a3518">
+            ${card.num} • ${card.element}
+          </text>
+
+          <!-- 中央神聖幾何光環 -->
+          <circle cx="70" cy="100" r="46" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-width="1.2" />
+          <circle cx="70" cy="100" r="36" fill="none" stroke="#b58922" stroke-width="0.8" stroke-dasharray="2 2" />
+          ${isMajor
+            ? `<polygon points="70,56 108,122 32,122" fill="none" stroke="${accent}" stroke-width="1" stroke-opacity="0.6" />
+               <polygon points="70,144 108,78 32,78" fill="none" stroke="${accent}" stroke-width="1" stroke-opacity="0.6" />`
+            : `<rect x="44" y="74" width="52" height="52" rx="8" transform="rotate(45 70 100)" fill="none" stroke="${accent}" stroke-width="1.1" stroke-opacity="0.65" />`
+          }
+
+          <!-- 中央象徵圖騰 -->
+          <text x="70" y="112" text-anchor="middle" font-size="38">${card.symbol}</text>
+
+          <!-- 底部牌名橫幅 -->
+          <rect x="14" y="164" width="112" height="30" rx="5" fill="#1e133b" />
+          <text x="70" y="180" text-anchor="middle" font-family="Noto Serif TC, serif" font-size="12" font-weight="700" fill="#f3e5ab">
+            ${card.name}
+          </text>
+          <text x="70" y="190" text-anchor="middle" font-family="Cinzel, serif" font-size="7" fill="#d4af37">
+            ${card.en.toUpperCase()}
+          </text>
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       7. 核心問題直接回答（結論指引）與結果渲染
+       ========================================================================== */
+    function generateDirectAnswer(question, tag, cards) {
+      const uprightCount = cards.filter(c => !c.isReversed).length;
+      const reversedCount = cards.length - uprightCount;
+      const primaryCard = cards[0];
+      const finalCard = cards[cards.length - 1];
+
+      // 統計主导元素
+      const elemCounts = { '火': 0, '水': 0, '風': 0, '土': 0 };
+      cards.forEach(c => { elemCounts[c.element] = (elemCounts[c.element] || 0) + 1; });
+      const dominantElem = Object.entries(elemCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+      const elemAdviceMap = {
+        '火': '整體牌陣帶有強烈的「火元素」行動能量，事情推進速度較快，適合主動出擊、展現熱情與果斷決策。',
+        '水': '整體牌陣以「水元素」情感與直覺為主導，重點在於人際感受、內心安全感與順勢而為，不宜強硬逼迫。',
+        '風': '整體牌陣呈現鮮明的「風元素」思考與溝通特質，關鍵在於理性分析、資訊釐清與把話說清楚，避免過度內耗。',
+        '土': '整體牌陣偏向穩健的「土元素」務實能量，一步一腳印、重視細節與實際資源配置，時間會給你最可靠的回報。'
+      };
+
+      let stanceConclusion = '';
+      if (cards.length === 1) {
+        stanceConclusion = primaryCard.isReversed
+          ? `針對你問的「${question}」，抽到【${primaryCard.name}（逆位）】給出的直接結論是：**先暫緩腳步、調整節奏再行動**。目前局勢仍有盲點或內在阻力，強行推進容易事倍功半，先把重心放在「${primaryCard.revKey}」的修正上。`
+          : `針對你問的「${question}」，抽到【${primaryCard.name}（正位）】給出的直接結論是：**方向正向且時機成熟，可以安心推進**。只要把握住「${primaryCard.upKey}」的核心精神，事情就會朝對你有利的方向展開。`;
+      } else {
+        const trendDesc = finalCard.isReversed
+          ? `最終趨勢落在【${finalCard.name}（逆位）】，提醒你過程中仍需預留彈性與調整空間，避免過度執著單一結果`
+          : `最終趨勢落在【${finalCard.name}（正位）】，顯示只要按部就班處理眼前的課題，最終能迎來「${finalCard.upKey}」的理想局面`;
+
+        const balanceNote = reversedCount > uprightCount
+          ? `牌陣中逆位牌較多，代表現階段「向內調整、修正細節」比「盲目衝刺」更重要。`
+          : `牌陣以正位能量為主，代表外在條件與大方向是支持你的。`;
+
+        stanceConclusion = `針對你在 ${tag} 領域提出的「${question}」，核心定調由【${primaryCard.name}${primaryCard.isReversed ? '逆位' : '正位'}】展開，並由${trendDesc}。${balanceNote}`;
+      }
+
+      const quote = finalCard.isReversed
+        ? `「慢下來不是停滯，而是為了看清真正值得走的方向。」—— ${finalCard.name}（逆位）`
+        : `「相信你內在的直覺與累積，每一步都算數。」—— ${finalCard.name}（正位）`;
+
+      return {
+        summaryHtml: `
+          <p>${stanceConclusion}</p>
+          <p class="text-amber-200/95 bg-purple-950/60 p-3 rounded-xl border border-amber-500/25 text-xs sm:text-sm">
+            🧭 <strong>能量總結與行動建議：</strong>${elemAdviceMap[dominantElem]}
+          </p>
+        `,
+        plainSummary: stanceConclusion.replace(/\*\*/g, ''),
+        quote
+      };
+    }
+
+    function finalizeReading(question, cards) {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const positions = SPREAD_POSITIONS[cards.length] || cards.map((_, i) => `第 ${i + 1} 張`);
+
+      const enrichedCards = cards.map((c, idx) => ({
+        ...c,
+        positionName: positions[idx]
+      }));
+
+      const analysis = generateDirectAnswer(question, appState.selectedTag, enrichedCards);
+
+      const record = {
+        id: 'rec_' + Date.now(),
+        date: dateStr,
+        timestamp: now.toISOString(),
+        tag: appState.selectedTag,
+        question,
+        spreadCount: cards.length,
+        cards: enrichedCards,
+        directAnswer: analysis.plainSummary,
+        quote: analysis.quote,
+        reflectionNote: '' // 事後驗證／回饋筆記
+      };
+
+      appState.currentReading = record;
+      appState.journal.unshift(record);
+      saveJournalToStorage();
+
+      renderReadingResult(record, analysis.summaryHtml);
+      playMysticSound('chime');
+      triggerHaptic(35);
+    }
+
+    function renderReadingResult(record, summaryHtml) {
+      document.getElementById('resultTagBadge').textContent = record.tag;
+      document.getElementById('resultDateBadge').textContent = record.date;
+      document.getElementById('resultSpreadBadge').textContent = `• ${record.spreadCount} 張牌陣`;
+      document.getElementById('resultQuestionTitle').textContent = `問題：${record.question}`;
+      document.getElementById('directAnswerBox').innerHTML = summaryHtml;
+
+      // 渲染橫向可滑動卡牌列
+      const row = document.getElementById('cardsDisplayRow');
+      row.innerHTML = record.cards.map((card, idx) => `
+        <div class="shrink-0 w-36 sm:w-40 snap-center flex flex-col items-center space-y-2">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-950 text-amber-200 border border-amber-500/30 truncate max-w-full">
+            ${card.positionName}
+          </span>
+          <div class="tarot-card-scene w-32 h-48 sm:w-36 sm:h-54 cursor-pointer" onclick="flipSingleCard(${idx})">
+            <div id="cardInner-${idx}" class="tarot-card-inner">
+              <!-- 牌背 -->
+              <div class="tarot-face tarot-back">
+                <div class="w-[82%] h-[86%] border border-amber-400/50 rounded-lg flex flex-col items-center justify-center gap-1">
+                  <span class="text-2xl text-amber-300">✦</span>
+                  <span class="text-[10px] text-amber-200/70">點擊翻牌</span>
+                </div>
+              </div>
+              <!-- 牌面 -->
+              <div class="tarot-face tarot-front">
+                <div class="w-full h-full ${card.isReversed ? 'reversed-art' : ''}">
+                  ${renderCardSVG(card)}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <div class="text-xs font-bold ${card.isReversed ? 'text-rose-300' : 'text-amber-200'}">
+              ${card.name}（${card.isReversed ? '逆位' : '正位'}）
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 自動依序翻開牌面帶來儀式感
+      record.cards.forEach((_, idx) => {
+        setTimeout(() => {
+          const el = document.getElementById(`cardInner-${idx}`);
+          if (el && !el.classList.contains('is-flipped')) {
+            el.classList.add('is-flipped');
+            playMysticSound('flip');
+          }
+        }, 250 + idx * 180);
+      });
+
+      // 渲染逐張深度解析
+      const detailList = document.getElementById('detailedCardsList');
+      detailList.innerHTML = record.cards.map(card => `
+        <div class="mystic-panel rounded-xl p-4 space-y-2 border ${card.isReversed ? 'border-rose-400/30' : 'border-amber-500/25'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-300">${card.positionName}</span>
+            <span class="text-xs px-2 py-0.5 rounded-md ${card.isReversed ? 'bg-rose-950/80 text-rose-200 border border-rose-400/30' : 'bg-amber-500/20 text-amber-200 border border-amber-400/30'}">
+              ${card.name} • ${card.isReversed ? '逆位' : '正位'}
+            </span>
+          </div>
+          <div class="text-xs text-purple-200/90 font-medium">
+            🔑 關鍵字：${card.isReversed ? card.revKey : card.upKey}
+          </div>
+          <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
+            ${card.isReversed ? card.revDesc : card.upDesc}
+          </p>
+        </div>
+      `).join('');
+
+      document.getElementById('readingResultPanel').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function flipSingleCard(idx) {
+      const el = document.getElementById(`cardInner-${idx}`);
+      if (el) {
+        el.classList.toggle('is-flipped');
+        playMysticSound('flip');
+        triggerHaptic(15);
+      }
+    }
+
+    function flipAllCards() {
+      document.querySelectorAll('.tarot-card-inner').forEach(el => el.classList.add('is-flipped'));
+      playMysticSound('flip');
+    }
+
+    /* ==========================================================================
+       8. 一鍵生成 9:16 IG 限時動態分享卡 (HTML5 Canvas)
+       ========================================================================== */
+    function openShareModal() {
+      if (!appState.currentReading) return;
+      document.getElementById('shareModal').classList.remove('hidden');
+      drawShareCanvas(appState.currentReading);
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+      const chars = text.split('');
+      let line = '';
+      let lineCount = 0;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && i > 0) {
+          ctx.fillText(line, x, y);
+          line = chars[i];
+          y += lineHeight;
+          lineCount++;
+          if (lineCount >= maxLines) break;
+        } else {
+          line = testLine;
+        }
+      }
+      if (lineCount < maxLines) {
+        ctx.fillText(line, x, y);
+      }
+    }
+
+    function drawShareCanvas(record) {
+      const canvas = document.getElementById('shareCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 540, H = 960;
+
+      // 背景深邃紫金漸層
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#120926');
+      bgGrad.addColorStop(0.5, '#1e113d');
+      bgGrad.addColorStop(1, '#0b0617');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 星點裝飾
+      ctx.fillStyle = 'rgba(243, 229, 171, 0.35)';
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 97) % W;
+        const sy = (i * 151) % H;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 金色外邊框
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(34, 34, W - 68, H - 68);
+
+      // 頂部標題與日期
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f3e5ab';
+      ctx.font = 'bold 26px "Noto Serif TC", serif';
+      ctx.fillText('✦ 星語塔羅 DAILY TAROT ✦', W / 2, 85);
+
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillText(`${record.date}   ${record.tag}`, W / 2, 120);
+
+      // 核心問題框
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fillRect(54, 145, W - 108, 105);
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+      ctx.strokeRect(54, 145, W - 108, 105);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 16px "Noto Serif TC", serif';
+      ctx.fillText('— 今日占卜提問 —', W / 2, 175);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px "Noto Serif TC", serif';
+      wrapCanvasText(ctx, record.question, W / 2, 208, W - 140, 28, 2);
+
+      // 主牌面展示（以第一張主牌為視覺焦點，若多張則列出全部牌名）
+      const mainCard = record.cards[0];
+      const cardX = 165, cardY = 280, cardW = 210, cardH = 320;
+
+      const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+      cardGrad.addColorStop(0, '#fdf8ec');
+      cardGrad.addColorStop(1, '#e6d2a2');
+      ctx.fillStyle = cardGrad;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      ctx.strokeStyle = '#c59b27';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(cardX, cardY, cardW, cardH);
+
+      // 牌內圖騰與文字
+      ctx.save();
+      if (mainCard.isReversed) {
+        ctx.translate(cardX + cardW / 2, cardY + cardH / 2 - 15);
+        ctx.rotate(Math.PI);
+        ctx.translate(-(cardX + cardW / 2), -(cardY + cardH / 2 - 15));
+      }
+      ctx.beginPath();
+      ctx.arc(W / 2, cardY + 135, 65, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = '#b58922';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '68px sans-serif';
+      ctx.fillText(mainCard.symbol, W / 2, cardY + 158);
+      ctx.restore();
+
+      // 底部深色牌名條
+      ctx.fillStyle = '#1e133b';
+      ctx.fillRect(cardX + 12, cardY + cardH - 58, cardW - 24, 46);
+      ctx.fillStyle = '#f3e5ab';
+      ctx.font = 'bold 21px "Noto Serif TC", serif';
+      ctx.fillText(`${mainCard.name}（${mainCard.isReversed ? '逆位' : '正位'}）`, W / 2, cardY + cardH - 28);
+
+      // 若為多張牌陣，顯示完整抽出牌列
+      if (record.cards.length > 1) {
+        const namesList = record.cards.map(c => `${c.name}${c.isReversed ? '(逆)' : ''}`).join(' • ');
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = '15px "Noto Serif TC", serif';
+        wrapCanvasText(ctx, `牌陣組合：${namesList}`, W / 2, 632, W - 90, 22, 2);
+      }
+
+      // 精選指引金句區
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.12)';
+      ctx.fillRect(54, 675, W - 108, 175);
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+      ctx.strokeRect(54, 675, W - 108, 175);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 17px "Noto Serif TC", serif';
+      ctx.fillText('✨ 宇宙核心指引 ✨', W / 2, 708);
+
+      ctx.fillStyle = '#faf5ff';
+      ctx.font = '18px "Noto Serif TC", serif';
+      wrapCanvasText(ctx, record.quote, W / 2, 745, W - 140, 28, 3);
+
+      // 頁尾浮水印
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.75)';
+      ctx.font = '14px Cinzel, serif';
+      ctx.fillText('DAILY TAROT & MINDFUL JOURNAL', W / 2, 895);
+    }
+
+    function downloadShareCard() {
+      const canvas = document.getElementById('shareCanvas');
+      const link = document.createElement('a');
+      const dateStr = appState.currentReading ? appState.currentReading.date : 'tarot';
+      link.download = `DailyTarot_${dateStr}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('✨ 分享卡已下載至裝置！');
+    }
+
+    /* ==========================================================================
+       9. 互動日曆、事後驗證筆記、統計與 JSON 備份還原
+       ========================================================================== */
+    function changeCalendarMonth(delta) {
+      appState.calMonth += delta;
+      if (appState.calMonth < 0) {
+        appState.calMonth = 11;
+        appState.calYear--;
+      } else if (appState.calMonth > 11) {
+        appState.calMonth = 0;
+        appState.calYear++;
+      }
+      renderCalendar();
+      renderMonthlyStats();
+    }
+
+    function renderCalendar() {
+      const year = appState.calYear;
+      const month = appState.calMonth;
+      document.getElementById('calendarMonthTitle').textContent = `${year} 年 ${month + 1} 月`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // 找出該月份有紀錄的日期
+      const recordDates = new Set(appState.journal.map(r => r.date));
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += `<div class="h-10"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasRec = recordDates.has(dateStr);
+        const isSelected = appState.selectedDateFilter === dateStr;
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalendarDate('${dateStr}')"
+            class="h-10 rounded-xl flex flex-col items-center justify-center text-xs transition relative
+            ${isSelected ? 'bg-amber-500 text-slate-950 font-bold shadow' : hasRec ? 'bg-purple-900/75 text-amber-200 border border-amber-400/40 hover:bg-purple-800' : 'bg-purple-950/40 text-purple-300/65 hover:bg-purple-900/40'}">
+            <span>${d}</span>
+            ${hasRec ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-slate-950' : 'bg-amber-400'} mt-0.5"></span>` : ''}
+          </button>
+        `;
+      }
+
+      document.getElementById('calendarDaysGrid').innerHTML = cellsHtml;
+    }
+
+    function selectCalendarDate(dateStr) {
+      appState.selectedDateFilter = appState.selectedDateFilter === dateStr ? null : dateStr;
+      renderCalendar();
+      renderJournalList();
+    }
+
+    function showAllRecords() {
+      appState.selectedDateFilter = null;
+      document.getElementById('journalTagFilter').value = 'ALL';
+      renderCalendar();
+      renderJournalList();
+    }
+
+    function renderMonthlyStats() {
+      const prefix = `${appState.calYear}-${String(appState.calMonth + 1).padStart(2, '0')}`;
+      const monthRecs = appState.journal.filter(r => r.date.startsWith(prefix));
+      const targetRecs = monthRecs.length > 0 ? monthRecs : appState.journal;
+      const scopeLabel = monthRecs.length > 0 ? `${appState.calMonth + 1}月統計` : '累計總統計';
+
+      const grid = document.getElementById('monthlyStatsGrid');
+      if (targetRecs.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-4 text-xs text-purple-300/75 bg-purple-950/40 rounded-xl">
+            尚無抽牌紀錄，完成第一次占卜後這裡會自動分析你的高頻牌卡與元素能量！
+          </div>
+        `;
+        return;
+      }
+
+      // 統計最常抽到的牌
+      const cardFreq = {};
+      const elemFreq = { '火': 0, '水': 0, '風': 0, '土': 0 };
+      const tagFreq = {};
+
+      targetRecs.forEach(r => {
+        tagFreq[r.tag] = (tagFreq[r.tag] || 0) + 1;
+        r.cards.forEach(c => {
+          cardFreq[c.name] = (cardFreq[c.name] || 0) + 1;
+          elemFreq[c.element] = (elemFreq[c.element] || 0) + 1;
+        });
+      });
+
+      const topCard = Object.entries(cardFreq).sort((a, b) => b[1] - a[1])[0];
+      const topElem = Object.entries(elemFreq).sort((a, b) => b[1] - a[1])[0];
+      const topTag = Object.entries(tagFreq).sort((a, b) => b[1] - a[1])[0];
+
+      const elemMeaning = {
+        '火': '行動與熱情旺盛',
+        '水': '重視感受與直覺',
+        '風': '思慮活躍與溝通多',
+        '土': '務實穩健重執行'
+      };
+
+      grid.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-purple-950/60 border border-amber-500/20">
+          <div class="text-[11px] text-purple-300/80">${scopeLabel} • 最常抽到</div>
+          <div class="text-base font-bold text-amber-200 mt-1">🃏 ${topCard[0]}（${topCard[1]}次）</div>
+          <div class="text-[11px] text-purple-200/75 mt-0.5">宇宙反覆提醒你的核心課題</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-purple-950/60 border border-amber-500/20">
+          <div class="text-[11px] text-purple-300/80">${scopeLabel} • 主導元素</div>
+          <div class="text-base font-bold text-amber-200 mt-1">✨ ${topElem[0]}元素（${topElem[1]}張）</div>
+          <div class="text-[11px] text-purple-200/75 mt-0.5">${elemMeaning[topElem[0]] || ''}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-purple-950/60 border border-amber-500/20">
+          <div class="text-[11px] text-purple-300/80">${scopeLabel} • 最關注領域</div>
+          <div class="text-base font-bold text-amber-200 mt-1">🏷️ ${topTag[0]}（${topTag[1]}次）</div>
+          <div class="text-[11px] text-purple-200/75 mt-0.5">共累積 ${targetRecs.length} 筆占卜日誌</div>
+        </div>
+      `;
+    }
+
+    function renderJournalList() {
+      const tagFilter = document.getElementById('journalTagFilter').value;
+      const listEl = document.getElementById('journalEntriesList');
+      const titleEl = document.getElementById('journalListTitle');
+
+      let filtered = appState.journal;
+      if (appState.selectedDateFilter) {
+        filtered = filtered.filter(r => r.date === appState.selectedDateFilter);
+        titleEl.textContent = `📝 ${appState.selectedDateFilter} 占卜紀錄`;
+      } else {
+        titleEl.textContent = '📝 占卜紀錄與事後驗證';
+      }
+
+      if (tagFilter !== 'ALL') {
+        filtered = filtered.filter(r => r.tag === tagFilter);
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 text-xs text-purple-300/70 bg-purple-950/30 rounded-xl border border-purple-500/20">
+            目前沒有符合條件的占卜紀錄
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(rec => `
+        <div class="p-4 rounded-xl bg-[#110a24]/90 border border-amber-500/25 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-amber-300">${rec.date}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-900 text-amber-200">${rec.tag}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="reopenRecordShare('${rec.id}')" class="text-[11px] text-amber-300 hover:underline">分享卡</button>
+              <button type="button" onclick="deleteJournalRecord('${rec.id}')" class="text-[11px] text-rose-300/80 hover:text-rose-300">刪除</button>
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-sm font-bold text-white">Q：${rec.question}</div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${rec.cards.map(c => `
+              <span class="text-[11px] px-2 py-0.5 rounded-md ${c.isReversed ? 'bg-rose-950/70 text-rose-200 border border-rose-500/30' : 'bg-amber-500/15 text-amber-200 border border-amber-500/30'}">
+                ${c.positionName}：${c.name}${c.isReversed ? '(逆)' : '(正)'}
+              </span>
+            `).join('')}
+          </div>
+
+          <p class="text-xs text-purple-200/85 leading-relaxed bg-purple-950/40 p-2.5 rounded-lg">
+            ${rec.directAnswer}
+          </p>
+
+          <!-- 事後驗證／回饋筆記區 -->
+          <div class="pt-1 space-y-1.5">
+            <label class="block text-[11px] font-medium text-amber-300/90">✍️ 事後驗證 / 實際發展回饋筆記：</label>
+            <div class="flex gap-2">
+              <input type="text" id="noteInput-${rec.id}" value="${(rec.reflectionNote || '').replace(/"/g, '&quot;')}"
+                placeholder="幾天後回來補記：事情後來怎麼發展？準不準？"
+                class="flex-1 rounded-lg bg-[#0a0616] border border-purple-500/35 focus:border-amber-400 px-2.5 py-1.5 text-xs text-white placeholder-purple-400/40 outline-none" />
+              <button type="button" onclick="saveReflectionNote('${rec.id}')"
+                class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 text-xs font-medium shrink-0 transition">
+                儲存筆記
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveReflectionNote(recId) {
+      const input = document.getElementById(`noteInput-${recId}`);
+      if (!input) return;
+      const target = appState.journal.find(r => r.id === recId);
+      if (target) {
+        target.reflectionNote = input.value.trim();
+        saveJournalToStorage();
+        showToast('✅ 已儲存事後驗證筆記');
+      }
+    }
+
+    function deleteJournalRecord(recId) {
+      appState.journal = appState.journal.filter(r => r.id !== recId);
+      saveJournalToStorage();
+      renderCalendar();
+      renderMonthlyStats();
+      renderJournalList();
+      showToast('已刪除該筆紀錄');
+    }
+
+    function reopenRecordShare(recId) {
+      const target = appState.journal.find(r => r.id === recId);
+      if (target) {
+        appState.currentReading = target;
+        openShareModal();
+      }
+    }
+
+    // 匯出與匯入 JSON 備份
+    function exportJournalJSON() {
+      if (appState.journal.length === 0) {
+        showToast('目前尚無占卜紀錄可匯出');
+        return;
+      }
+      const dataStr = JSON.stringify(appState.journal, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `DailyTarot_Backup_${today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📤 已匯出 JSON 備份檔');
+    }
+
+    function importJournalJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('格式不符');
+          const existingIds = new Set(appState.journal.map(r => r.id));
+          let addedCount = 0;
+          imported.forEach(item => {
+            if (item && item.id && Array.isArray(item.cards) && !existingIds.has(item.id)) {
+              appState.journal.push(item);
+              addedCount++;
+            }
+          });
+          appState.journal.sort((a, b) => (b.timestamp || b.date).localeCompare(a.timestamp || a.date));
+          saveJournalToStorage();
+          renderCalendar();
+          renderMonthlyStats();
+          renderJournalList();
+          showToast(`📥 成功匯入還原 ${addedCount} 筆占卜紀錄！`);
+        } catch (err) {
+          showToast('匯入失敗：請確認選擇正確的備份 JSON 檔案');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
